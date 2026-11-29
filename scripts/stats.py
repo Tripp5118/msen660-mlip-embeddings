@@ -66,6 +66,15 @@ md += ["", "**H1** (some embedding beats hand-built on jdft2d and log_kvrh): " +
     f"{t}: better {won[t] or 'none'}, worse {lost[t] or 'none'}" for t in tasks if t in ("matbench_jdft2d", "matbench_log_kvrh")), ""]
 out["H1"] = {f"{t}|{e}": v for (t, e), v in h1.items()}
 
+# secondary (added after the final run): against composition-only Magpie, which needs no structure
+md += ["### RQ1, secondary: embedding vs. composition-only Magpie (RF, full size)", ""]
+h1b = {}
+for t in tasks:
+    h1b[t] = {e: paired(t, e, "magpie") for e in EMBEDDINGS}
+    md.append(f"- {t}: " + "; ".join(f"{e} {v['rel']:+.0%} ({v['verdict']})" for e, v in h1b[t].items()))
+md.append("")
+out["H1_vs_magpie"] = h1b
+
 # ---------------------------------------------------------------- RQ2 / H2
 md += ["## RQ2: MAE(embedding) / MAE(Magpie) at N = 50 and at full size (RF)", "",
        "| task | " + " | ".join(f"{e} N=50 | {e} full" for e in EMBEDDINGS) + " |", "|---" * (1 + 2 * len(EMBEDDINGS)) + "|"]

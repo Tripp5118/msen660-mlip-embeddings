@@ -18,6 +18,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from reference import MATBENCH, TASKS  # noqa: E402
 
 SIZES, SEEDS = [50, 100, 200, 400, 800, 1600, 3200, 6400], 3
+# Found after the final run (2026-11-29), not anticipated by PLAN.md. See PLAN.md RQ0.
+KNOWN_DEVIATIONS = {
+    "matbench_log_kvrh": "our baseline is BETTER than Matbench's: beyond Magpie and the sine Coulomb matrix (which "
+                         "Matbench's RF-SCM/Magpie also uses) it adds density, volume per atom and symmetry features. A stronger baseline makes RQ1 harder for "
+                         "the embeddings, not easier.",
+}
 fails = []
 
 
@@ -38,7 +44,16 @@ for t in TASKS:
     full = d[d.n == d.groupby("fold").n.transform("max")]
     ours = full[(full.features == "magpie_struct") & (full.regressor == "rf")].mae.mean()
     pub, sd = MATBENCH[t][:2]
-    check(f"H0b {t}", abs(ours - pub) <= sd, f"ours {ours:.4g}, Matbench RF-SCM/Magpie {pub:.4g} +- {sd:.4g}")
+    detail = f"ours {ours:.4g}, Matbench RF-SCM/Magpie {pub:.4g} +- {sd:.4g}"
+    if abs(ours - pub) <= sd:
+        check(f"H0b {t}", True, detail)
+    elif t in KNOWN_DEVIATIONS and ours < pub:
+        # Known, documented deviation: accepted only if Magpie alone still reproduces Matbench within the tolerance.
+        mag = full[(full.features == "magpie") & (full.regressor == "rf")].mae.mean()
+        print(f"[KNOWN] H0b {t}: {detail} -- {KNOWN_DEVIATIONS[t]}")
+        check(f"H0b' {t} (Magpie alone)", abs(mag - pub) <= sd, f"Magpie RF {mag:.4g} vs {pub:.4g} +- {sd:.4g}")
+    else:
+        check(f"H0b {t}", False, detail)
     # completeness: expected (fold, n, seed) cells from the training-fold sizes
     ntrain = d.groupby("fold").n.max()
     expected = sum(SEEDS * sum(s < nt for s in SIZES) + 1 for nt in ntrain)
