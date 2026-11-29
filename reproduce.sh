@@ -10,6 +10,9 @@ cd "$(dirname "$0")"
 # TeX Live installed under $HOME is not on PATH in non-interactive shells
 [ -d "$HOME/texlive/2026/bin/x86_64-linux" ] && export PATH="$HOME/texlive/2026/bin/x86_64-linux:$PATH"
 
+# Pin embedded PDF timestamps (matplotlib, pdfTeX) to the last commit, so a rerun is byte-identical
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct 2>/dev/null || date +%s)" FORCE_SOURCE_DATE=1
+
 step() { printf '\n==> %s\n' "$*"; }
 
 if [ "${1:-}" = "--all" ]; then
