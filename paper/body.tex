@@ -1,25 +1,3 @@
-\begin{abstract}
-\noindent
-Universal machine-learning interatomic potentials are graph neural networks trained on density-functional theory (DFT)
-energies, forces and stresses. Each one computes a feature vector for every atom in a structure, and the average of
-these vectors over the atoms in a crystal is a fixed-length description of the crystal that can be used as input to any
-regression model. We compared these averaged vectors, taken from four pretrained potentials (MACE, CHGNet, ORB and
-M3GNet) without retraining, with the composition and structure features used by the reference baseline of the Matbench
-benchmark. The comparison used four Matbench regression tasks with 636 to 10,987 structures (exfoliation energy, the
-frequency of the highest-frequency peak of the phonon density of states, refractive index, and the logarithm of the
-bulk modulus), Matbench's five-fold cross-validation splits, a random forest and a ridge regression model, and training
-sets of 50 structures up to the full training fold. Our implementation reproduced Matbench's published splits exactly,
-and its published baseline errors within one fold standard deviation on three of the four tasks. With the random
-forest trained on the full training fold, no feature vector from an interatomic potential gave a lower mean absolute
-error than the composition and structure features on any task. Against composition features alone, at least one
-potential's features gave a 3 to 11\% lower error on three tasks. On the phonon task, every potential's features gave
-a 33 to 62\% higher error than the composition features. Adding six atomic-mass statistics, which an interatomic
-potential does not receive as input, reduced the phonon error of the MACE and ORB features by 30\% and 21\%. Replacing
-the random forest with ridge regression increased the error of the ORB features by at most 9\% and of the MACE features
-by at most 24\%, compared with 22 to 140\% for the composition and structure features. One script regenerates every
-number, figure and table in this report from the recorded results.
-\end{abstract}
-
 \section{Introduction}
 
 Most datasets of computed or measured materials properties contain hundreds to a few thousand compounds, because each
