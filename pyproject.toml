@@ -1,0 +1,19 @@
+[project]
+name = "final-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "joblib>=1.6.0",
+    "matminer>=0.10.1",
+    "matplotlib>=3.11.2",
+    "pandas>=2.3.3",
+    "pymatgen>=2026.10.24",
+    "scikit-learn>=1.9.1",
+]
+
+
+
+[dependency-groups]
+embed = [
+    "compute-interface @ git+ssh://git@github.com/Tripp5118/compute-service.git@v0.6.5#subdirectory=compute_interface",
+]
