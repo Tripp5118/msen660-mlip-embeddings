@@ -39,6 +39,12 @@ a pretrained MLIP without changing its parameters. Their average over the atoms 
 \emph{embedding} of the crystal in this report, has the same length for every structure and can be used as the input to
 any regression model.
 
+This question comes from the author's research, in which property-prediction models of this kind are used as truth
+functions: models that are evaluated in place of a DFT calculation or an experiment to supply the property value of a
+candidate material during a computational materials-design campaign. Every conclusion such a campaign reaches about a
+candidate is limited by the prediction error of its truth function, so the choice of input features for these models
+has a direct effect on the results of that research.
+
 This report measures whether embeddings from four pretrained MLIPs, used without retraining, give lower prediction
 errors than Matbench's hand-built features on four small Matbench tasks, and how the comparison depends on the number
 of training structures. Every comparison uses the same training and test structures and the same two regression models
@@ -391,7 +397,9 @@ For a dataset of a few hundred to a few thousand relaxed structures, these resul
 density, volume, symmetry and sine Coulomb matrix features and a random forest as the first model, adding an MLIP
 embedding by concatenation when a reduction of a few percent in error is useful or when a linear model is required,
 and adding explicitly any physical quantity, such as atomic mass, that the target depends on and the MLIP does not
-receive as input. This study does not show whether fine-tuning the MLIPs, averaging the per-atom features differently,
+receive as input. For a truth function in a materials-design campaign, the phonon results mean that a model built
+on MLIP embeddings alone would have had a 33 to 62\% higher error than one built on Magpie features for the one
+vibrational property tested here. We did not test other properties that depend on atomic mass. This study does not show whether fine-tuning the MLIPs, averaging the per-atom features differently,
 or using features from earlier layers would change these conclusions.
 
 \section{Limitations}
@@ -447,6 +455,6 @@ Claude Code (Anthropic) was used to write code and research and verify reference
 preparation.
 
 \section*{Code availability}
-The code, the recorded results of all fits, and the source of this report are in a private repository,
+The code, the recorded results of all fits, and the source of this report are at
 \url{https://github.com/Tripp5118/msen660-mlip-embeddings}. Running \texttt{./reproduce.sh} in the repository
 regenerates every number, figure and table in this report.

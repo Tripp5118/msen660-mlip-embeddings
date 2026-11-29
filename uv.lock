@@ -191,7 +191,7 @@ wheels = [
 [[package]]
 name = "compute-interface"
 version = "0.6.5"
-source = { git = "ssh://git@github.com/Tripp5118/compute-service.git?subdirectory=compute_interface&rev=v0.6.5#f97edce46ce1888684d2dbad2a2f17abe13b6de9" }
+source = { git = "https://github.com/Tripp5118/compute-service.git?subdirectory=compute_interface&rev=v0.6.5#f97edce46ce1888684d2dbad2a2f17abe13b6de9" }
 dependencies = [
     { name = "httpx" },
     { name = "websockets" },
@@ -326,7 +326,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-embed = [{ name = "compute-interface", git = "ssh://git@github.com/Tripp5118/compute-service.git?subdirectory=compute_interface&rev=v0.6.5" }]
+embed = [{ name = "compute-interface", git = "https://github.com/Tripp5118/compute-service.git?subdirectory=compute_interface&rev=v0.6.5" }]
 
 [[package]]
 name = "fonttools"

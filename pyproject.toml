@@ -16,5 +16,5 @@ dependencies = [
 
 [dependency-groups]
 embed = [
-    "compute-interface @ git+ssh://git@github.com/Tripp5118/compute-service.git@v0.6.5#subdirectory=compute_interface",
+    "compute-interface @ git+https://github.com/Tripp5118/compute-service.git@v0.6.5#subdirectory=compute_interface",
 ]
