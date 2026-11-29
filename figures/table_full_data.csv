@@ -1,0 +1,33 @@
+task,regressor,features,mae_mean,mae_sd
+matbench_jdft2d,rf,chgnet,47.38438721745007,10.558099667089676
+matbench_jdft2d,rf,m3gnet,47.50516619023837,10.09224002006835
+matbench_jdft2d,rf,mace,47.09667308600262,12.771827480739095
+matbench_jdft2d,rf,mace+magpie,46.31324612627903,12.65355618448712
+matbench_jdft2d,rf,magpie,49.56347233631444,8.606194193682997
+matbench_jdft2d,rf,magpie_struct,44.337320760441706,9.07474397245742
+matbench_jdft2d,rf,orb,43.93059541798705,8.870761943211365
+matbench_jdft2d,ridge,chgnet,64.95982437618844,10.72113982741905
+matbench_jdft2d,ridge,m3gnet,61.98293278437069,9.095157196390502
+matbench_jdft2d,ridge,mace,58.39363834110519,11.027027981769896
+matbench_jdft2d,ridge,mace+magpie,56.097982575721275,9.536707095252774
+matbench_jdft2d,ridge,magpie,62.4383931011548,10.726771798815909
+matbench_jdft2d,ridge,magpie_struct,64.12835760059325,30.32786079100621
+matbench_jdft2d,ridge,orb,46.3342358629434,9.645032363640736
+matbench_jdft2d,rf,Matbench RF-SCM/Magpie (published),50.044,
+matbench_jdft2d,-,Matbench Dummy (published),67.2851,
+matbench_phonons,rf,chgnet,100.9480252592701,13.12782251141217
+matbench_phonons,rf,m3gnet,86.44966623621562,11.36008501920548
+matbench_phonons,rf,mace,104.88081143550053,11.276438634617001
+matbench_phonons,rf,mace+magpie,63.508386893388135,10.703884630643573
+matbench_phonons,rf,magpie,64.83252303980376,10.452091292596712
+matbench_phonons,rf,magpie_struct,65.72332009499567,10.219254333380391
+matbench_phonons,rf,orb,90.70779691237802,9.309822901292724
+matbench_phonons,ridge,chgnet,141.83638669021397,12.116560259587613
+matbench_phonons,ridge,m3gnet,120.90833048050577,5.834801068640828
+matbench_phonons,ridge,mace,111.29580853912475,14.044552336144918
+matbench_phonons,ridge,mace+magpie,88.33752111290008,7.708828806983423
+matbench_phonons,ridge,magpie,155.29519302862815,8.260933431469729
+matbench_phonons,ridge,magpie_struct,155.70639538557464,11.733888376330109
+matbench_phonons,ridge,orb,88.95878625789736,5.094960447472616
+matbench_phonons,rf,Matbench RF-SCM/Magpie (published),67.6126,
+matbench_phonons,-,Matbench Dummy (published),323.9822,

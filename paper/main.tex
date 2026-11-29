@@ -1,0 +1,38 @@
+% MSEN 660 final project
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.9in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[font=small,labelfont=bf,width=0.95\textwidth]{caption}
+\usepackage{float}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\usepackage[compact]{titlesec}
+\captionsetup{skip=4pt}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.25em}
+\renewcommand{\arraystretch}{1.15}
+\graphicspath{{../figures/}}
+
+\title{\vspace{-1.5em}\textbf{Do Frozen Interatomic-Potential Embeddings Beat Hand-Built Features\\on Small Materials Datasets?}}
+\author{Robert Robinson \\[0.3em] \normalsize Department of Materials Science and Engineering \\ \normalsize MSEN 660 Final Project}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\input{sections.tex}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

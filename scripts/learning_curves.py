@@ -26,12 +26,20 @@ TASKS = sys.argv[1:] or TASKS  # optional subset, e.g. matbench_jdft2d
 SIZES = [50, 100, 200, 400, 800, 1600, 3200, 6400]
 SEEDS = [0, 1, 2]
 MATBENCH_SEED = 18012019
+MASS_COLS = list(range(12, 18))  # MagpieData {min,max,range,mean,avg_dev,mode} AtomicWeight (checked against feature_labels)
+Z_COLS = list(range(0, 6))  # MagpieData {...} Number: atomic number, r = 0.998 with mass, so it carries mass too
 
 
 def features(task):
     f, e = np.load(ROOT / f"data/feat_{task}.npz"), np.load(ROOT / f"data/emb_{task}.npz")
     F = {"magpie": f["magpie"], "magpie_struct": f["magpie_struct"], **{m: e[m] for m in e.files}}
     F["mace+magpie"] = np.hstack([e["mace"], f["magpie"]])
+    # mass ablation: an interatomic potential never sees atomic mass, but vibrational frequencies scale as m^-1/2
+    mass = f["magpie"][:, MASS_COLS]
+    F["magpie_nomass"] = np.delete(f["magpie"], MASS_COLS, axis=1)
+    F["magpie_noZmass"] = np.delete(f["magpie"], MASS_COLS + Z_COLS, axis=1)
+    F["orb+mass"] = np.hstack([e["orb"], mass])
+    F["mace+mass"] = np.hstack([e["mace"], mass])
     return F
 
 
