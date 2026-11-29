@@ -66,6 +66,24 @@ md += ["", "**H1** (some embedding beats hand-built on jdft2d and log_kvrh): " +
     f"{t}: better {won[t] or 'none'}, worse {lost[t] or 'none'}" for t in tasks if t in ("matbench_jdft2d", "matbench_log_kvrh")), ""]
 out["H1"] = {f"{t}|{e}": v for (t, e), v in h1.items()}
 
+# every size, every embedding vs. Magpie+struct (added after the final run, to check "at any size" claims)
+counts, wins = {"better": 0, "worse": 0, "no detectable difference": 0}, []
+for t in tasks:
+    for n in sorted(set(df[(df.task == t) & ~df.full].n)) + [None]:
+        for e in EMBEDDINGS:
+            p = paired(t, e, "magpie_struct", n=n)
+            counts[p["verdict"]] += 1
+            if p["verdict"] == "better":
+                wins.append(f"{t} N={n or 'full'} {e} {p['rel']:+.0%}")
+from scipy.stats import t as student_t  # noqa: E402
+chance = float(student_t.cdf(-1, df=4))  # P(paired mean < -1 s.e.) under no difference, 5 folds
+md += ["### RQ1, all sizes: embedding vs. Magpie+struct (RF)", "",
+       f"{counts['better']} better, {counts['worse']} worse, {counts['no detectable difference']} no detectable difference "
+       f"out of {sum(counts.values())} (task, size, model) comparisons. Under no real difference the one-s.e. rule calls "
+       f"'better' with probability {chance:.2f}, i.e. about {chance * sum(counts.values()):.0f} of them.",
+       "Wins: " + "; ".join(wins), ""]
+out["RQ1_all_sizes"] = {"counts": counts, "wins": wins, "chance_rate_better": chance}
+
 # secondary (added after the final run): against composition-only Magpie, which needs no structure
 md += ["### RQ1, secondary: embedding vs. composition-only Magpie (RF, full size)", ""]
 h1b = {}

@@ -9,6 +9,7 @@ dependencies = [
     "pandas>=2.3.3",
     "pymatgen>=2026.10.24",
     "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
 ]
 
 

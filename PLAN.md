@@ -106,16 +106,16 @@ Each step has one check that fails if the step is implemented wrong. `scripts/va
 | S2 | Baseline features | `scripts/featurize.py` | shapes (n, 132) and (n, 138 + max atoms); no NaN rows | done |
 | S3 | Reach the compute server | `mf.py`, tunnel, token | `/health` ok; authenticated `jobs()` returns | done |
 | S4 | Find each model's feature hook | `jobs/probe*.py` | each model returns a per-atom array on GPU for NaCl | done |
-| S5 | Embed all structures | `jobs/embed.py`, `scripts/embed_all.py` | one row per structure per model; dims 256/64/256/64; finite | done (3/4 tasks), log_kvrh running |
+| S5 | Embed all structures | `jobs/embed.py`, `scripts/embed_all.py` | one row per structure per model; dims 256/64/256/64; finite | done |
 | S6 | Embedding check (H0c) | `scripts/check_embeddings.py` | max relative difference < 1e-3 for all models | done: pass |
-| S7 | Split check (H0a) | `scripts/validate.py` | Dummy MAE equals Matbench's to 4 decimals | done: pass on 3/4 tasks |
-| S8 | Baseline check (H0b) | `scripts/validate.py` | Magpie+struct RF within 1 fold sd of published RF-SCM/Magpie | pending log_kvrh |
-| S9 | Learning curves | `scripts/learning_curves.py` | row count = expected product of tasks × folds × sizes × seeds × features × regressors; no missing cell | done (3/4), rerun all 4 for final |
+| S7 | Split check (H0a) | `scripts/validate.py` | Dummy MAE equals Matbench's to 4 decimals | done: pass on 4/4 |
+| S8 | Baseline check (H0b) | `scripts/validate.py` | Magpie+struct RF within 1 fold sd of published RF-SCM/Magpie | done: pass on 3/4; log_kvrh is a documented deviation (our baseline is better; Magpie alone passes) |
+| S9 | Learning curves | `scripts/learning_curves.py` | row count = expected product of tasks × folds × sizes × seeds × features × regressors; no missing cell | done: 8,360 fits, complete |
 | S10 | Determinism (H0d) | rerun one task | identical MAE in every row | done: pass (phonons) |
-| S11 | Statistics for RQ1–RQ6 | `scripts/stats.py` | paired fold differences and their s.e.; each hypothesis gets a verdict line in `results/verdicts.md` | to do |
-| S12 | Figures and tables | `scripts/figures.py` | every figure regenerates from `results/*.csv` alone | done, update for final |
-| S13 | Paper | `paper/` | builds with no undefined references; every number traces to `results/` | to do |
-| S14 | One-command reproduction | `reproduce.sh` | fresh clone + `./reproduce.sh` regenerates figures, verdicts and PDF | to do |
+| S11 | Statistics for RQ1–RQ6 | `scripts/stats.py` | paired fold differences and their s.e.; each hypothesis gets a verdict line in `results/verdicts.md` | done |
+| S12 | Figures and tables | `scripts/figures.py` | every figure regenerates from `results/*.csv` alone | done |
+| S13 | Paper | `paper/` | builds with no undefined references; every number traces to `results/` | done (10 pages) |
+| S14 | One-command reproduction | `reproduce.sh` | fresh clone + `./reproduce.sh` regenerates figures, verdicts and PDF | see commit log |
 | S15 | Provenance | `prov.py` | every result-producing script appended a line to `runs/log.jsonl` | done |
 
 ---
@@ -129,3 +129,21 @@ Each step has one check that fails if the step is implemented wrong. `scripts/va
 
 The default path does not need the GPU server, because the embeddings are the only step that does, and their
 outputs (`results/lc_*.csv`, every fit) are committed.
+
+---
+
+## 5. Outcomes (final run, 2026-11-29; details in `results/verdicts.md`)
+
+| Hypothesis | Verdict |
+|---|---|
+| H0a same splits | supported, 4/4 tasks |
+| H0b baseline reproduces Matbench | 3/4; on log_kvrh ours is better (extra structure features), Magpie alone reproduces |
+| H0c cell invariance | supported |
+| H0d determinism | supported (phonons rerun identical) |
+| H1 embeddings beat hand-built (jdft2d, log_kvrh) | not supported; embeddings beat composition-only Magpie on 3/4 tasks but never Magpie+struct |
+| H2 advantage largest at small N | rejected (4 of 16 pairs) |
+| H3 embeddings linearly accessible | supported, 4/4 tasks |
+| RQ4 MLIP spread | best model differs per task; spread 6-21% |
+| H5 concatenation not worse | supported (-1% to -6%) |
+| H6a (post hoc) embeddings lack mass | supported (phonons -30% MACE, -21% ORB; others within 2%) |
+| H6b (post hoc) Magpie's edge is its mass columns | not supported (cannot remove mass from Magpie by deleting columns) |

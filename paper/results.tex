@@ -1,0 +1,157 @@
+\section{Results}
+
+Every number in this section is produced by \texttt{scripts/stats.py} or \texttt{scripts/figures.py} from the per-fit
+results in \texttt{results/}, and is collected with its verdict in \texttt{results/verdicts.md}. ``Better'' and ``worse''
+always mean the paired, one-standard-error rule of Section~\ref{sec:scope}; anything else is reported as no detectable
+difference.
+
+\begin{table}[t]
+\centering
+\caption{Full-training-fold test MAE (mean $\pm$ standard error over Matbench's five folds) for each representation
+and regressor. Bold: best in each column. The last two rows are Matbench's published numbers~\citep{matbenchlb}. Our
+Dummy MAEs equal Matbench's to four decimals, so the folds are identical.}
+\label{tab:full}
+\resizebox{\textwidth}{!}{\input{../figures/table_full_data.tex}}
+\end{table}
+
+\subsection{RQ0: the measurement reproduces Matbench}
+\label{sec:rq0}
+Our Dummy MAE equals Matbench's on every task (67.2851, 323.9822, 0.8088 and 0.2897), so our test folds are Matbench's.
+Our Magpie+struct random forest lies within one fold standard deviation of Matbench's published RF-SCM/Magpie on three
+tasks (44.3 vs.\ 50.0 meV/atom, 65.7 vs.\ 67.6 cm$^{-1}$, 0.402 vs.\ 0.420). On \texttt{log\_kvrh} it is
+\emph{better}, 0.0693 vs.\ 0.0820. That check was not passed as specified. The cause is that our structure features
+add density, volume per atom and symmetry to the Magpie and sine-Coulomb-matrix features Matbench uses: Magpie alone
+gives 0.0810, within Matbench's error bar. The deviation makes our baseline stronger, so it makes the comparison
+harder for the embeddings, not easier; we report it rather than weaken the baseline.
+
+\subsection{RQ1: embeddings do not beat the full hand-built baseline}
+Table~\ref{tab:full} and Figure~\ref{fig:full} give the full-size comparison. Under the random forest, no embedding is
+better than the better hand-built set on any task. On \texttt{jdft2d} and \texttt{dielectric} the best embedding is
+level with it (ORB 43.9 vs.\ 44.3 meV/atom; CHGNet 0.399 vs.\ 0.402). On \texttt{log\_kvrh} all four embeddings are
+worse (by 8\% for MACE to 24\% for CHGNet), and on \texttt{phonons} all four are much worse (by 33\% for M3GNet to
+62\% for MACE). The a priori hypothesis H1, that an embedding would win on the two energetics-driven tasks, is not
+supported. Across all training-set sizes, of the 112 (task, size, model) comparisons against Magpie+struct, 84 favor
+Magpie+struct, 21 show no detectable difference, and 7 favor an embedding, by 2--8\%, mostly CHGNet and MACE on
+\texttt{dielectric}. With five folds, the one-standard-error rule would call about 19\% of comparisons (21 of 112)
+``better'' by chance alone, so seven scattered wins are not evidence of a systematic advantage.
+
+The picture changes against \emph{composition-only} Magpie, which is the fairer comparison when the
+structure-derived features are not available. There, at least one embedding is better on three of the four tasks:
+ORB by 11\% and CHGNet and M3GNet by 4\% on \texttt{jdft2d}, CHGNet by 3\% on \texttt{dielectric}, and MACE by 7\% on
+\texttt{log\_kvrh}. A handful of cheap structure descriptors closes that gap every time. For these targets, the
+information a frozen MLIP adds over a formula is about as useful as density, volume and symmetry.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_full_data.pdf}
+\caption{Full-size MAE of every representation divided by that of Magpie with a random forest (below 1 is better).
+Under the random forest (left), embeddings cluster around the hand-built sets on three tasks and are 33--62\% worse
+on \texttt{phonons}. Under ridge (right), the hand-built sets lose most (up to 2.4$\times$ on \texttt{phonons}),
+and ridge on ORB or MACE embeddings beats ridge on either hand-built set on every task.}
+\label{fig:full}
+\end{figure}
+
+\subsection{RQ2: the gap does not close at small $N$}
+Figure~\ref{fig:lc} shows the learning curves. We expected the pretrained representation to help most when data is
+scarce (H2). It does not. At $N=50$, an embedding is better than Magpie in only 3 of the 16 task--model pairs
+(CHGNet on \texttt{dielectric}, MACE and M3GNet on \texttt{log\_kvrh}), by at most 6\%, and every embedding is
+24--42\% worse on \texttt{phonons}. With more data, the embeddings' relative position \emph{improves} for all four
+models on \texttt{jdft2d} and for ORB and CHGNet on \texttt{log\_kvrh} (Figure~\ref{fig:ratio}); the ratio
+MAE(embedding)/MAE(Magpie) is lower at $N=50$ than at full size in only 4 of the 16 pairs. On \texttt{phonons} the
+deficit persists at every size and widens slightly (MACE: 42\% worse at $N=50$, 62\% at full size). H2 is rejected.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_learning_curves.pdf}
+\caption{Test MAE versus training-set size (random forest; mean over folds and seeds; bands are $\pm$ one standard
+error over folds; dotted line: Dummy). Hand-built sets are dashed. On \texttt{phonons} every embedding sits above both
+hand-built sets at every size; elsewhere the curves overlap within their bands, except that Magpie+struct pulls
+ahead on \texttt{log\_kvrh}.}
+\label{fig:lc}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_ratio.pdf}
+\caption{MAE(embedding)/MAE(Magpie) versus training-set size (random forest). An early advantage would show as a
+ratio below 1 at the left that rises toward 1. Instead, the ratios start near or above 1 at $N=50$; they fall with
+$N$ on \texttt{jdft2d}, are mixed on \texttt{dielectric} and \texttt{log\_kvrh}, and rise on \texttt{phonons}.}
+\label{fig:ratio}
+\end{figure}
+
+\subsection{RQ3: the information in embeddings is linearly accessible}
+The clearest difference between the two kinds of representation is not accuracy but form. With ridge regression in
+place of the random forest, Magpie's error grows by 23\% to 140\%, and Magpie+struct's by 22\% to 137\%. ORB's grows by
+at most 9\% and on \texttt{phonons} ridge is slightly better than the forest; MACE's grows by 6\% to 24\%
+(Figure~\ref{fig:full}, right). The mean ridge-to-forest ratio of the four embeddings is below Magpie's on all four
+tasks, so H3 is supported. Among the six single representations, ridge on ORB embeddings is the most accurate linear
+model on three of the four tasks (MACE on \texttt{dielectric}). A linear model is what one would fit when there are too few data for a forest's
+variance, or when coefficients need to be inspected.
+
+\subsection{RQ4 and RQ5: which model, and combining them}
+No MLIP is best everywhere. The best embedding is ORB on \texttt{jdft2d}, M3GNet on \texttt{phonons}, CHGNet on
+\texttt{dielectric} and MACE on \texttt{log\_kvrh}, and the spread between best and worst is 6--21\% of the best. With
+four models that differ in architecture, training data and width at once, we do not attribute these differences.
+Concatenating MACE with Magpie is never worse than the better of the two, and is better on three tasks, by 2\%, 2\%
+and 6\% (\texttt{log\_kvrh}); the gain is real but small, consistent with the two representations carrying largely
+overlapping information.
+
+\subsection{RQ6 (post hoc): the phonon deficit is mostly missing mass}
+\label{sec:mass}
+The highest phonon frequency of a crystal scales roughly as $\sqrt{k/m}$, with $k$ an interatomic force constant and
+$m$ an atomic mass. An interatomic potential encodes $k$, since its curvature is what it is trained to get right, but
+it never sees $m$: the Born--Oppenheimer potential energy surface does not depend on nuclear mass. Magpie, in contrast,
+contains atomic weights explicitly. We formed this explanation after seeing the phonon result, and tested it two ways
+(Figure~\ref{fig:mass}).
+
+Adding Magpie's six atomic-weight statistics to an embedding reduces its phonon MAE by 30\% for MACE (104.9 to 73.9
+cm$^{-1}$) and 21\% for ORB (90.7 to 72.0), and changes its MAE on the other three tasks by 2\% or less. That is what
+the mass explanation predicts, and it recovers most, but not all, of the gap to Magpie (64.8). The reverse test is
+inconclusive: removing the atomic-weight columns from Magpie, and then the atomic-number columns too ($r = 0.998$ with
+mass on this task), does not hurt it (64.3 and 62.8). Many of Magpie's other elemental properties, such as period,
+radii and melting point, also track mass, so mass cannot be removed from Magpie by deleting columns. We therefore
+claim the weak form only: frozen MLIP embeddings lack mass information that vibrational properties need, and
+supplying it explicitly recovers most of their deficit.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_mass_ablation.pdf}
+\caption{Mass ablation (random forest, full size; error bars are fold standard deviations). Adding atomic-mass
+statistics (hatched) cuts the embeddings' phonon error by 21--30\% and leaves the other tasks unchanged. Removing
+mass, and atomic number, from Magpie (light blue) changes nothing, because other elemental properties carry the same
+information.}
+\label{fig:mass}
+\end{figure}
+
+\section{Discussion}
+The embeddings of four universal interatomic potentials, used frozen and averaged over the cell, are a reasonable
+representation for small-data property prediction but not a better one than what is already standard. Their
+strengths and weaknesses are specific. They carry structural and bonding information that a formula does not, which
+is why they beat composition-only Magpie on three tasks. That advantage is matched by a few cheap structure
+descriptors. They put that information in a form a linear model can use, which hand-built statistics do not. And they
+lack anything an energy model has no reason to learn: mass is the clear case here, and other targets will have their
+own.
+
+Two of our a priori expectations were wrong in instructive ways. Embeddings did not shine at the smallest training
+sizes. We suggest, without having tested it, that a regressor needs enough data to find which of up to 256 learned
+directions matter for a target the potential was never trained on, whereas several of Magpie's 132 features are
+directly physical (masses, radii, electronegativities).
+And the best embedding changed from task to task, so ``use the newest, largest model'' is not a reliable rule for
+frozen features.
+
+For a practitioner with a small dataset and relaxed structures, our results suggest starting from Magpie plus cheap
+structure features with a random forest, and adding MLIP embeddings (concatenated) when a few percent matter or when
+a linear model is required, while supplying explicitly any physics the potential cannot know. Whether fine-tuning,
+better pooling, or features from earlier layers would change the verdict is the natural next question; this study
+measures only the cheapest use of these models.
+
+\section{Conclusion}
+We asked whether frozen, mean-pooled embeddings from four universal interatomic potentials (MACE, CHGNet, ORB, M3GNet)
+predict materials properties on small Matbench tasks better than Matbench's hand-built baseline features, and how the
+answer depends on training-set size. The answer is no: with a random forest at full training size, no embedding beat the
+hand-built features plus cheap structure descriptors on any of the four tasks; across all training-set sizes the
+embeddings were worse in 84 of 112 comparisons and better in 7, fewer than chance would produce; and on the phonon
+task every embedding was 33--62\% worse. We show that the embeddings do beat composition-only features on three of four tasks,
+that their information is far more linearly accessible than that of hand-built features, and that most of the phonon
+deficit comes from missing atomic-mass information (adding it cuts the error by 21--30\%). We suggest that frozen MLIP
+embeddings are best treated as a complement to, not a replacement for, physically motivated hand-built features.

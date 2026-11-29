@@ -87,7 +87,7 @@ fig.savefig(FIG / "fig1_learning_curves.png"), fig.savefig(FIG / "fig1_learning_
 full = df[df.full]
 tab = full.groupby(["task", "regressor", "features", "fold"]).mae.mean().groupby(["task", "regressor", "features"])
 mean, sd = tab.mean(), tab.std()
-fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.4), sharey=True, constrained_layout=True)
+fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True, constrained_layout=True)
 order = list(STYLE)
 for ax, reg in zip(axes, ("rf", "ridge")):
     for k, t in enumerate(tasks):
@@ -97,10 +97,10 @@ for ax, reg in zip(axes, ("rf", "ridge")):
             y = mean[t, reg, f] / base
             ax.plot(k + (j - 2.5) * 0.12, y, marker=mk, color=c, ms=5, ls="none", label=lab if k == 0 else None)
     ax.axhline(1, color=INK, lw=0.8)
-    ax.set_xticks(range(len(tasks)), [TASKS[t][0] for t in tasks], rotation=12)
+    ax.set_xticks(range(len(tasks)), [t.replace("matbench_", "") for t in tasks])
     ax.set_title({"rf": "Random forest", "ridge": "Ridge (standardized)"}[reg], color=INK)
 axes[0].set_ylabel("full-data MAE / MAE(Magpie, RF)")
-axes[1].legend(loc="upper left", fontsize=6.5, ncol=2)
+fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncol=6, fontsize=7)
 fig.savefig(FIG / "fig2_full_data.png"), fig.savefig(FIG / "fig2_full_data.pdf")
 
 # ---------------------------------------------------------------------------- fig 3 mass ablation

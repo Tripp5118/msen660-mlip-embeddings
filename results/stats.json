@@ -97,6 +97,23 @@
    "verdict": "worse"
   }
  },
+ "RQ1_all_sizes": {
+  "counts": {
+   "better": 7,
+   "worse": 84,
+   "no detectable difference": 21
+  },
+  "wins": [
+   "matbench_jdft2d N=200 orb -4%",
+   "matbench_dielectric N=50 chgnet -2%",
+   "matbench_dielectric N=100 chgnet -8%",
+   "matbench_dielectric N=200 mace -4%",
+   "matbench_dielectric N=800 mace -2%",
+   "matbench_dielectric N=800 chgnet -3%",
+   "matbench_dielectric N=1600 chgnet -3%"
+  ],
+  "chance_rate_better": 0.18695048315002943
+ },
  "H1_vs_magpie": {
   "matbench_jdft2d": {
    "mace": {
