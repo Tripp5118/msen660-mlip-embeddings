@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{\texttt{jdft2d}} & \multicolumn{2}{c}{\texttt{phonons}} & \multicolumn{2}{c}{\texttt{dielectric}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Features & RF & ridge & RF & ridge & RF & ridge \\
+\midrule
+Magpie & 49.6{\scriptsize$\pm$3.8} & 62.4{\scriptsize$\pm$4.8} & 64.8{\scriptsize$\pm$4.7} & 155.3{\scriptsize$\pm$3.7} & 0.411{\scriptsize$\pm$0.032} & 0.504{\scriptsize$\pm$0.031} \\
+Magpie+struct & 44.3{\scriptsize$\pm$4.1} & 64.1{\scriptsize$\pm$13.6} & 65.7{\scriptsize$\pm$4.6} & 155.7{\scriptsize$\pm$5.2} & 0.402{\scriptsize$\pm$0.033} & 0.490{\scriptsize$\pm$0.028} \\
+MACE & 47.1{\scriptsize$\pm$5.7} & 58.4{\scriptsize$\pm$4.9} & 104.9{\scriptsize$\pm$5.0} & 111.3{\scriptsize$\pm$6.3} & 0.414{\scriptsize$\pm$0.021} & \textbf{0.439{\scriptsize$\pm$0.033}} \\
+CHGNet & 47.4{\scriptsize$\pm$4.7} & 65.0{\scriptsize$\pm$4.8} & 100.9{\scriptsize$\pm$5.9} & 141.8{\scriptsize$\pm$5.4} & \textbf{0.399{\scriptsize$\pm$0.033}} & 0.463{\scriptsize$\pm$0.034} \\
+ORB & \textbf{43.9{\scriptsize$\pm$4.0}} & \textbf{46.3{\scriptsize$\pm$4.3}} & 90.7{\scriptsize$\pm$4.2} & 89.0{\scriptsize$\pm$2.3} & 0.422{\scriptsize$\pm$0.023} & 0.459{\scriptsize$\pm$0.029} \\
+M3GNet & 47.5{\scriptsize$\pm$4.5} & 62.0{\scriptsize$\pm$4.1} & 86.4{\scriptsize$\pm$5.1} & 120.9{\scriptsize$\pm$2.6} & 0.418{\scriptsize$\pm$0.026} & 0.496{\scriptsize$\pm$0.030} \\
+\midrule
+MACE+Magpie & 46.3{\scriptsize$\pm$5.7} & 56.1{\scriptsize$\pm$4.3} & \textbf{63.5{\scriptsize$\pm$4.8}} & \textbf{88.3{\scriptsize$\pm$3.4}} & 0.405{\scriptsize$\pm$0.023} & 0.442{\scriptsize$\pm$0.031} \\
+\midrule
+Matbench RF-SCM/Magpie & 50.0 &  & 67.6 &  & 0.420 &  \\
+Matbench Dummy & \multicolumn{2}{c}{67.3} & \multicolumn{2}{c}{324.0} & \multicolumn{2}{c}{0.809} \\
+\bottomrule
+\end{tabular}

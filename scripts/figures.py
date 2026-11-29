@@ -104,12 +104,12 @@ axes[1].legend(loc="upper left", fontsize=6.5, ncol=2)
 fig.savefig(FIG / "fig2_full_data.png"), fig.savefig(FIG / "fig2_full_data.pdf")
 
 # ---------------------------------------------------------------------------- fig 3 mass ablation
-abl = [("magpie", "Magpie"), ("magpie_nomass", "Magpie − mass"), ("mace", "MACE"), ("mace+mass", "MACE + mass"),
+abl = [("magpie", "Magpie"), ("magpie_nomass", "Magpie − mass"), ("magpie_noZmass", "Magpie − Z − mass"), ("mace", "MACE"), ("mace+mass", "MACE + mass"),
        ("orb", "ORB"), ("orb+mass", "ORB + mass")]
-abl = [(f, l) for f, l in abl if (tasks[0], "rf", f) in mean.index]
+abl = [(f, l) for f, l in abl if all((t, "rf", f) in mean.index for t in tasks)]
 if abl:
     fig, axes = plt.subplots(1, len(tasks), figsize=(7.0, 2.2), constrained_layout=True)
-    colors = {"magpie": "#257de0", "magpie_nomass": "#84b9f3", "mace": "#00b894", "mace+mass": "#00b894",
+    colors = {"magpie": "#257de0", "magpie_nomass": "#84b9f3", "magpie_noZmass": "#b6d5f8", "mace": "#00b894", "mace+mass": "#00b894",
               "orb": "#ee7fac", "orb+mass": "#ee7fac"}
     for ax, t in zip(np.atleast_1d(axes), tasks):
         ys = [mean[t, "rf", f] for f, _ in abl]
@@ -153,4 +153,31 @@ for t in tasks:
     rows.append({"task": t, "regressor": "-", "features": "Matbench Dummy (published)", "mae_mean": MATBENCH[t][1]})
 tab = pd.DataFrame(rows)
 tab.to_csv(FIG / "table_full_data.csv", index=False)
+
+# LaTeX table for the paper: full-data MAE, mean +- s.e. over folds, RF and ridge; best per task/regressor in bold
+NAMES = {"magpie": "Magpie", "magpie_struct": "Magpie+struct", "mace": "MACE", "chgnet": "CHGNet", "orb": "ORB",
+         "m3gnet": "M3GNet", "mace+magpie": "MACE+Magpie"}
+SHORT = {"matbench_jdft2d": "jdft2d", "matbench_phonons": "phonons", "matbench_dielectric": "dielectric",
+         "matbench_log_kvrh": "log\\_kvrh"}
+digits = {"matbench_jdft2d": 1, "matbench_phonons": 1, "matbench_dielectric": 3, "matbench_log_kvrh": 4}
+se = sd / np.sqrt(5)
+lines = [r"\begin{tabular}{l" + "rr" * len(tasks) + "}", r"\toprule",
+         " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{\texttt{{{SHORT[t]}}}}}" for t in tasks) + r" \\",
+         " ".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(tasks))),
+         "Features & " + " & ".join("RF & ridge" for _ in tasks) + r" \\", r"\midrule"]
+for f, name in NAMES.items():
+    if f == "mace+magpie":
+        lines.append(r"\midrule")
+    cells = []
+    for t in tasks:
+        for reg in ("rf", "ridge"):
+            best = min(mean[t, reg][list(NAMES)].values)
+            v = f"{mean[t, reg, f]:.{digits[t]}f}" + r"{\scriptsize$\pm$" + f"{se[t, reg, f]:.{digits[t]}f}" + "}"
+            cells.append(rf"\textbf{{{v}}}" if mean[t, reg, f] == best else v)
+    lines.append(f"{name} & " + " & ".join(cells) + r" \\")
+lines += [r"\midrule",
+          "Matbench RF-SCM/Magpie & " + " & ".join(f"{MATBENCH[t][0]:.{digits[t]}f} & " for t in tasks) + r" \\",
+          "Matbench Dummy & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{MATBENCH[t][1]:.{digits[t]}f}}}" for t in tasks) + r" \\",
+          r"\bottomrule", r"\end{tabular}"]
+(FIG / "table_full_data.tex").write_text("\n".join(lines) + "\n")
 print(tab.pivot_table(index=["features"], columns=["task", "regressor"], values="mae_mean").round(3).to_string())
