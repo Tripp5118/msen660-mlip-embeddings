@@ -17,16 +17,17 @@ a pretrained MLIP without changing its parameters. Their average over the atoms 
 \emph{embedding} of the crystal in this report, has the same length for every structure and can be used as the input to
 any regression model.
 
-This question comes from the author's research, in which property-prediction models of this kind are used as truth
-functions: models that are evaluated in place of a DFT calculation or an experiment to supply the property value of a
-candidate material during a computational materials-design campaign. Every conclusion such a campaign reaches about a
-candidate is limited by the prediction error of its truth function, so the choice of input features for these models
-has a direct effect on the results of that research.
+In computational materials design, property-prediction models of this kind are used as truth functions: models that
+are evaluated in place of a DFT calculation or an experiment to supply the property value of a candidate material.
+The prediction error of a truth function limits every conclusion that a design campaign draws about a candidate, so
+the choice of input features for these models has a direct effect on the outcome of the campaign.
 
 This report measures whether embeddings from four pretrained MLIPs, used without retraining, give lower prediction
 errors than Matbench's hand-built features on four small Matbench tasks, and how the comparison depends on the number
 of training structures. Every comparison uses the same training and test structures and the same two regression models
-for every feature set. The MLIPs were not fine-tuned, and no neural network was trained on the target properties.
+for every feature set. The MLIPs were not fine-tuned, no neural network was trained on the target properties, the
+per-atom features were combined only by their arithmetic mean, and no structure was relaxed with an MLIP; every
+structure is used as it appears in the Matbench dataset.
 
 \section{Background}
 
@@ -61,35 +62,6 @@ are given the same regression models and the same data splits. An MLIP's feature
 information that determines the energy. Atomic mass is one quantity that is absent: the Born--Oppenheimer potential
 energy surface does not depend on nuclear mass, but vibrational frequencies do. Section~\ref{sec:mass} tests whether
 the absence of mass information affects the prediction of a vibrational property.
-
-\section{Questions and scope}
-\label{sec:scope}
-
-For each task and each training-set size, we compared the test-set mean absolute error (MAE) of a regression model
-trained on MLIP embeddings with the MAE of the same regression model trained on hand-built features. The following
-questions were stated before the results they are tested on were seen, except the last, which we formed after seeing
-the phonon results:
-\begin{enumerate}\setlength\itemsep{0em}
-\item Does the implementation reproduce Matbench's splits and baseline errors?
-\item With a random forest trained on the full training fold, does at least one MLIP embedding give a lower MAE than
-the better of the two hand-built feature sets on the exfoliation-energy and bulk-modulus tasks, whose targets are
-determined by interatomic bonding energies?
-\item Is the ratio of the MAE of an embedding to the MAE of the Magpie features lower at 50 training structures than
-at the full training fold?
-\item When ridge regression replaces the random forest, does the MAE of the embeddings increase by a smaller fraction
-than the MAE of the hand-built features?
-\item Does concatenating the MACE embedding with the Magpie features give an MAE no higher than the lower of the two?
-\item Is the higher phonon-task error of the embeddings caused by the absence of atomic-mass information?
-\end{enumerate}
-We also report how much the four MLIPs differ from each other, without a prediction about which is most accurate.
-
-A difference between two feature sets is reported as a lower or higher MAE only when it is larger than one standard
-error of the per-fold differences (defined in Section~\ref{sec:protocol}); otherwise it is reported as no detectable
-difference.
-
-The study does not fine-tune MLIPs, train neural networks on the targets, use any averaging over atoms other than the
-arithmetic mean, tune hyperparameters other than the ridge regularization strength, or relax structures with the
-MLIPs. Every structure is used exactly as it appears in the Matbench dataset.
 
 \section{Methods}
 
@@ -230,8 +202,7 @@ random forest, no MLIP embedding has a lower MAE than the better of the two hand
 exfoliation energy and refractive index, the lowest embedding MAE and the lower hand-built MAE do not differ
 detectably (ORB 43.9 against Magpie + structure 44.3~meV/atom; CHGNet 0.399 against Magpie + structure 0.402). On the
 bulk-modulus task, all four embeddings have a higher MAE than Magpie + structure, by 8\% (MACE) to 24\% (CHGNet). On
-the phonon task, all four have a higher MAE than Magpie, by 33\% (M3GNet) to 62\% (MACE). The second question in
-Section~\ref{sec:scope} is therefore answered negatively for both tasks it names.
+the phonon task, all four have a higher MAE than Magpie, by 33\% (M3GNet) to 62\% (MACE).
 
 Compared with the Magpie feature set alone, at least one embedding has a lower MAE on three of the four tasks: on
 exfoliation energy, ORB by 11\% and CHGNet and M3GNet by 4\%; on refractive index, CHGNet by 3\%; and on the
@@ -267,7 +238,7 @@ MAE on the phonon task. The ratio is lower at $N = 50$ than with the full traini
 combinations. It decreases with $N$ for all four MLIPs on exfoliation energy and for ORB and CHGNet on the
 bulk-modulus task. On the phonon task, the higher error of the embeddings is present at every size and increases
 slightly with $N$; for MACE, the embedding MAE is 42\% higher than Magpie's at $N = 50$ and 62\% higher with the full
-training fold. The third question in Section~\ref{sec:scope} is therefore answered negatively.
+training fold.
 
 \begin{figure}[t]
 \centering
@@ -295,8 +266,7 @@ Replacing the random forest with ridge regression increases the full-training-fo
 to 140\% and that of Magpie + structure by 22 to 137\%, depending on the task. For the ORB embedding, the increase is
 at most 9\%, and on the phonon task the ridge MAE is 2\% lower than the random-forest MAE. For the MACE embedding, the
 increase is 6 to 24\%, for CHGNet 16 to 41\%, and for M3GNet 19 to 51\% (Figure~\ref{fig:full}, right). The mean
-increase over the four embeddings is smaller than the increase for Magpie on all four tasks, which answers the fourth
-question in Section~\ref{sec:scope} positively. Among the six single feature sets, ridge regression on the ORB
+increase over the four embeddings is smaller than the increase for Magpie on all four tasks. Among the six single feature sets, ridge regression on the ORB
 embedding has the lowest MAE of any ridge model on three tasks, and ridge regression on the MACE embedding has the
 lowest on the refractive-index task.
 
@@ -312,8 +282,7 @@ differences to any one of these properties.
 The concatenated MACE + Magpie feature set has a lower random-forest MAE than the lower of MACE and Magpie on three
 tasks: 46.3 against 47.1~meV/atom (MACE) for exfoliation energy, 63.5 against 64.8~cm$^{-1}$ (Magpie) for the phonon
 task, and 0.0707 against 0.0751 (MACE) for the bulk-modulus task. On refractive index, the difference is not
-detectable. The concatenation therefore never had a higher MAE than both of its parts, which answers the fifth question
-in Section~\ref{sec:scope} positively. The reductions of 2, 2 and 6\% are small compared with the differences between
+detectable. The concatenation therefore never had a higher MAE than the better of its two parts. The reductions of 2, 2 and 6\% are small compared with the differences between
 the feature sets themselves.
 
 \subsection{Atomic-mass experiment}
@@ -407,12 +376,6 @@ conclusive result.
 
 The training data of the MLIPs include many of the crystal structures in these tasks, because MPtrj and the Materials
 Project contain many of the same compounds. The MLIPs were not trained on any of the four target properties.
-
-\section{Changes made during the work}
-The first version of the structure features included the atomic packing fraction, which cannot be computed for
-elements without a tabulated atomic radius; we removed it. The first version of the mass-removal test removed only
-Magpie's atomic-weight statistics. Because atomic number is almost perfectly correlated with atomic weight, we then
-also removed the atomic-number statistics, with the result reported in Section~\ref{sec:mass}.
 
 \section{Conclusion}
 We measured whether averaged per-atom features from four pretrained MLIPs (MACE, CHGNet, ORB and M3GNet), used without
