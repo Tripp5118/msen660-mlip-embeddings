@@ -29,19 +29,10 @@ radius; it was dropped. The first mass ablation removed only Magpie's atomic-wei
 because atomic number carries the same information ($r = 0.998$); the atomic-number columns were then removed as
 well, with the same null result, which is reported in Section~\ref{sec:mass}.
 
-\section*{Use of AI tools and provenance}
-This project was carried out with Claude Code (Anthropic; model \texttt{claude-opus-5-5}), an AI coding agent working
-in my terminal at my direction. The agent wrote most of the code (feature extraction, the compute-server jobs, the
-learning-curve experiment, statistics, figures, and the reproduction script) and drafted the text of this report, and
-it found and checked the references; every DOI was verified against Crossref and every arXiv identifier against the
-arXiv API. My judgment entered at these points: I chose this topic from three options the agent proposed, and asked for particular care with the hand-built
-baseline, which led to reproducing Matbench's baseline before comparing anything against it;
-I chose to run the MLIPs through our lab's MaterialsFramework compute server; I required that every claim be citable,
-that the work be decomposed into research questions with explicit hypotheses and validated steps (\texttt{PLAN.md}),
-and that the whole study reproduce from one command. Decisions the agent made and I reviewed: using Matbench's own
-splits and verifying them against the published Dummy scores; replacing the first mass ablation when it turned out to
-be confounded by atomic number; labelling the mass hypothesis as post hoc; and correcting an author list in one
-reference. Every result-producing run appended its model, agent version, lockfile hash, git commit, date and seed to
-\texttt{runs/log.jsonl} at the time it ran. The code and data pipeline are at
-\url{https://github.com/Tripp5118/msen660-mlip-embeddings} (private), and \texttt{./reproduce.sh} regenerates every
-number, figure and table in this report.
+\section*{Use of AI tools}
+Claude Code (Anthropic) was used to write code, research and verify references, and draft text, which I reviewed and
+edited.
+
+\section*{Code availability}
+Code and results: \url{https://github.com/Tripp5118/msen660-mlip-embeddings} (private). \texttt{./reproduce.sh}
+regenerates every number, figure and table in this report.
