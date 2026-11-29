@@ -43,8 +43,8 @@ hyperparameter search beyond ridge's α, relaxing structures with the MLIPs, bea
 
 ### RQ0: Does our pipeline measure correctly? (validity)
 
-The tolerances for H0a and H0b were written after the `jdft2d` and `phonons` runs had been seen; `log_kvrh` and
-`dielectric` were not yet run at the time. They are sanity checks, not findings.
+The tolerances for H0a and H0b were written after the `jdft2d`, `phonons` and `dielectric` runs had been seen; only `log_kvrh`
+had not been run. They are sanity checks, not findings.
 
 - **H0a:** Our 5-fold split is Matbench's: the Dummy (train-mean) MAE equals Matbench's published Dummy MAE to 4
   decimals on all four tasks.
