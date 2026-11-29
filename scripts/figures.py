@@ -8,6 +8,7 @@
 Run: uv run python scripts/figures.py
 """
 import pathlib
+import sys
 
 import matplotlib
 import numpy as np
@@ -17,14 +18,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from reference import MATBENCH as _REF  # noqa: E402
 FIG = ROOT / "figures"
 FIG.mkdir(exist_ok=True)
 
 TASKS = {"matbench_jdft2d": ("Exfoliation energy", "meV/atom"), "matbench_phonons": ("Last phonon DOS peak", "cm$^{-1}$"),
          "matbench_dielectric": ("Refractive index", "unitless"), "matbench_log_kvrh": ("log$_{10}$ bulk modulus", "log$_{10}$ GPa")}
-# Matbench v0.1 leaderboard, mean MAE over its 5 folds (matbench.materialsproject.org, read 2026-11-29)
-MATBENCH = {"matbench_jdft2d": (50.0440, 67.2851), "matbench_phonons": (67.6126, 323.9822),
-            "matbench_dielectric": (0.4196, 0.8088), "matbench_log_kvrh": (0.0820, 0.2897)}
+MATBENCH = {t: (v[0], v[2]) for t, v in _REF.items()}  # (RF-SCM/Magpie MAE, Dummy MAE), see scripts/reference.py
 # Categorical slots in fixed order (validated: dataviz validate_palette.js, light mode). Hand-built dashed, MLIP solid.
 STYLE = {"magpie": ("Magpie", "#257de0", "--", "s"), "magpie_struct": ("Magpie+struct", "#f47230", "--", "D"),
          "mace": ("MACE", "#00b894", "-", "o"), "chgnet": ("CHGNet", "#f2a600", "-", "^"),

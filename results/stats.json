@@ -1,0 +1,263 @@
+{
+ "H1": {
+  "matbench_jdft2d|mace": {
+   "diff": 2.7593523255609114,
+   "se": 2.831902898740506,
+   "rel": 0.062235432322803756,
+   "verdict": "no detectable difference"
+  },
+  "matbench_jdft2d|chgnet": {
+   "diff": 3.0470664570083583,
+   "se": 1.0284648261725298,
+   "rel": 0.0687246411092794,
+   "verdict": "worse"
+  },
+  "matbench_jdft2d|orb": {
+   "diff": -0.4067253424546621,
+   "se": 1.8037420648340283,
+   "rel": -0.009173430768454269,
+   "verdict": "no detectable difference"
+  },
+  "matbench_jdft2d|m3gnet": {
+   "diff": 3.1678454297966625,
+   "se": 2.1354897609560695,
+   "rel": 0.07144873383109457,
+   "verdict": "worse"
+  },
+  "matbench_phonons|mace": {
+   "diff": 40.04828839569677,
+   "se": 5.276635023587617,
+   "rel": 0.6177191094523535,
+   "verdict": "worse"
+  },
+  "matbench_phonons|chgnet": {
+   "diff": 36.11550221946633,
+   "se": 5.724950742003596,
+   "rel": 0.5570584102872768,
+   "verdict": "worse"
+  },
+  "matbench_phonons|orb": {
+   "diff": 25.87527387257424,
+   "se": 6.0972076996377895,
+   "rel": 0.39910946943539716,
+   "verdict": "worse"
+  },
+  "matbench_phonons|m3gnet": {
+   "diff": 21.61714319641186,
+   "se": 2.344540164676639,
+   "rel": 0.3334305404579129,
+   "verdict": "worse"
+  },
+  "matbench_dielectric|mace": {
+   "diff": 0.012057654999079037,
+   "se": 0.016311741698675577,
+   "rel": 0.03002963662434246,
+   "verdict": "no detectable difference"
+  },
+  "matbench_dielectric|chgnet": {
+   "diff": -0.002078731458756,
+   "se": 0.011321399812311903,
+   "rel": -0.005177088774790779,
+   "verdict": "no detectable difference"
+  },
+  "matbench_dielectric|orb": {
+   "diff": 0.02025875475212008,
+   "se": 0.017599385977248125,
+   "rel": 0.050454507424064106,
+   "verdict": "worse"
+  },
+  "matbench_dielectric|m3gnet": {
+   "diff": 0.016172096953595817,
+   "se": 0.016377783420117687,
+   "rel": 0.04027667029842962,
+   "verdict": "no detectable difference"
+  }
+ },
+ "H2": {
+  "matbench_jdft2d|mace": {
+   "ratio_n50": 1.0179511367504257,
+   "ratio_full": 0.9502294909127172
+  },
+  "matbench_jdft2d|chgnet": {
+   "ratio_n50": 1.0266131719939462,
+   "ratio_full": 0.9560344540818665
+  },
+  "matbench_jdft2d|orb": {
+   "ratio_n50": 0.9839645452464891,
+   "ratio_full": 0.8863502363170735
+  },
+  "matbench_jdft2d|m3gnet": {
+   "ratio_n50": 1.0691743084551173,
+   "ratio_full": 0.9584713086260508
+  },
+  "matbench_phonons|mace": {
+   "ratio_n50": 1.4208222397224621,
+   "ratio_full": 1.6177191094523535
+  },
+  "matbench_phonons|chgnet": {
+   "ratio_n50": 1.3586771817601924,
+   "ratio_full": 1.5570584102872764
+  },
+  "matbench_phonons|orb": {
+   "ratio_n50": 1.4012028900177589,
+   "ratio_full": 1.3991094694353972
+  },
+  "matbench_phonons|m3gnet": {
+   "ratio_n50": 1.23686075075904,
+   "ratio_full": 1.333430540457913
+  },
+  "matbench_dielectric|mace": {
+   "ratio_n50": 1.1039192626034462,
+   "ratio_full": 1.006670231305078
+  },
+  "matbench_dielectric|chgnet": {
+   "ratio_n50": 0.9823462880344597,
+   "ratio_full": 0.9722619374649218
+  },
+  "matbench_dielectric|orb": {
+   "ratio_n50": 1.0611150676281953,
+   "ratio_full": 1.0266318990874885
+  },
+  "matbench_dielectric|m3gnet": {
+   "ratio_n50": 1.1038430931387226,
+   "ratio_full": 1.0166848788376386
+  }
+ },
+ "H3": {
+  "matbench_jdft2d": {
+   "magpie": 1.2597663189834076,
+   "magpie_struct": 1.446374217041309,
+   "mace": 1.2398675854337593,
+   "chgnet": 1.370911985799954,
+   "orb": 1.0547144973130094,
+   "m3gnet": 1.3047619397047237
+  },
+  "matbench_phonons": {
+   "magpie": 2.3953285441827563,
+   "magpie_struct": 2.3691194413264345,
+   "mace": 1.061164640279021,
+   "chgnet": 1.4050436977437468,
+   "orb": 0.9807181883584919,
+   "m3gnet": 1.3985980021037336
+  },
+  "matbench_dielectric": {
+   "magpie": 1.2275840861853917,
+   "magpie_struct": 1.2214513803379294,
+   "mace": 1.0612734081294026,
+   "chgnet": 1.158752459737839,
+   "orb": 1.0893088838031748,
+   "m3gnet": 1.1884539293076586
+  }
+ },
+ "RQ4": {
+  "matbench_jdft2d": {
+   "mace": 47.09667308600262,
+   "chgnet": 47.38438721745007,
+   "orb": 43.93059541798704,
+   "m3gnet": 47.50516619023837
+  },
+  "matbench_phonons": {
+   "mace": 104.88081143550053,
+   "chgnet": 100.94802525927007,
+   "orb": 90.707796912378,
+   "m3gnet": 86.44966623621562
+  },
+  "matbench_dielectric": {
+   "mace": 0.41358282661254187,
+   "chgnet": 0.3994464401547069,
+   "orb": 0.42178392636558293,
+   "m3gnet": 0.4176972685670587
+  }
+ },
+ "H5": {
+  "matbench_jdft2d": {
+   "diff": -0.7834269597235888,
+   "se": 0.6357524778439378,
+   "rel": -0.016634443759816816,
+   "verdict": "better",
+   "vs": "mace"
+  },
+  "matbench_phonons": {
+   "diff": -1.3241361464156285,
+   "se": 0.5127517771134581,
+   "rel": -0.020423949035620264,
+   "verdict": "better",
+   "vs": "magpie"
+  },
+  "matbench_dielectric": {
+   "diff": -0.005940213289471796,
+   "se": 0.01923198374868543,
+   "rel": -0.014458617479579683,
+   "verdict": "no detectable difference",
+   "vs": "magpie"
+  }
+ },
+ "H6": {
+  "matbench_jdft2d": {
+   "mace+mass vs mace": {
+    "diff": 0.820552632441607,
+    "se": 0.4068115223745852,
+    "rel": 0.01742273028379747,
+    "verdict": "worse"
+   },
+   "orb+mass vs orb": {
+    "diff": 0.42103494620162535,
+    "se": 0.18093611525643227,
+    "rel": 0.009584093777823823,
+    "verdict": "worse"
+   },
+   "magpie_nomass vs magpie": {
+    "diff": -0.16254125027844424,
+    "se": 0.4772970464837502,
+    "rel": -0.0032794564750329774,
+    "verdict": "no detectable difference"
+   }
+  },
+  "matbench_phonons": {
+   "mace+mass vs mace": {
+    "diff": -30.971389942367306,
+    "se": 2.6611291576483427,
+    "rel": -0.2953008230815801,
+    "verdict": "better"
+   },
+   "orb+mass vs orb": {
+    "diff": -18.69068809506647,
+    "se": 2.982086884494918,
+    "rel": -0.20605382041326964,
+    "verdict": "better"
+   },
+   "magpie_noZmass vs magpie": {
+    "diff": -1.989896181788842,
+    "se": 0.5708360310902647,
+    "rel": -0.030692869697006093,
+    "verdict": "better"
+   },
+   "magpie_nomass vs magpie": {
+    "diff": -0.5226723753968713,
+    "se": 0.45241080771131,
+    "rel": -0.008061885468748115,
+    "verdict": "better"
+   }
+  },
+  "matbench_dielectric": {
+   "mace+mass vs mace": {
+    "diff": -0.00011013514140575386,
+    "se": 0.002646035217322203,
+    "rel": -0.00026629524805905956,
+    "verdict": "no detectable difference"
+   },
+   "orb+mass vs orb": {
+    "diff": -0.008737883327615725,
+    "se": 0.004749754262808554,
+    "rel": -0.020716491979455208,
+    "verdict": "better"
+   },
+   "magpie_nomass vs magpie": {
+    "diff": -0.0027263197620340683,
+    "se": 0.00228284766756972,
+    "rel": -0.006635925790094722,
+    "verdict": "better"
+   }
+  }
+ }
+}
