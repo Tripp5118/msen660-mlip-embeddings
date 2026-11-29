@@ -23,11 +23,11 @@ from reference import MATBENCH as _REF  # noqa: E402
 FIG = ROOT / "figures"
 FIG.mkdir(exist_ok=True)
 
-TASKS = {"matbench_jdft2d": ("Exfoliation energy", "meV/atom"), "matbench_phonons": ("Last phonon DOS peak", "cm$^{-1}$"),
-         "matbench_dielectric": ("Refractive index", "unitless"), "matbench_log_kvrh": ("log$_{10}$ bulk modulus", "log$_{10}$ GPa")}
+TASKS = {"matbench_jdft2d": ("Exfoliation energy", "meV/atom"), "matbench_phonons": ("Highest phonon DOS peak", "cm$^{-1}$"),
+         "matbench_dielectric": ("Refractive index", "dimensionless"), "matbench_log_kvrh": ("log$_{10}$ bulk modulus", "log$_{10}$ GPa")}
 MATBENCH = {t: (v[0], v[2]) for t, v in _REF.items()}  # (RF-SCM/Magpie MAE, Dummy MAE), see scripts/reference.py
 # Categorical slots in fixed order (validated: dataviz validate_palette.js, light mode). Hand-built dashed, MLIP solid.
-STYLE = {"magpie": ("Magpie", "#257de0", "--", "s"), "magpie_struct": ("Magpie+struct", "#f47230", "--", "D"),
+STYLE = {"magpie": ("Magpie", "#257de0", "--", "s"), "magpie_struct": ("Magpie + structure", "#f47230", "--", "D"),
          "mace": ("MACE", "#00b894", "-", "o"), "chgnet": ("CHGNet", "#f2a600", "-", "^"),
          "orb": ("ORB", "#ee7fac", "-", "v"), "m3gnet": ("M3GNet", "#008a17", "-", "P")}
 INK, GRID = "#333333", "#e3e3e3"
@@ -97,32 +97,35 @@ for ax, reg in zip(axes, ("rf", "ridge")):
             y = mean[t, reg, f] / base
             ax.plot(k + (j - 2.5) * 0.12, y, marker=mk, color=c, ms=5, ls="none", label=lab if k == 0 else None)
     ax.axhline(1, color=INK, lw=0.8)
-    ax.set_xticks(range(len(tasks)), [t.replace("matbench_", "") for t in tasks])
+    ax.set_xticks(range(len(tasks)), [{"matbench_jdft2d": "Exfoliation\nenergy", "matbench_phonons": "Phonon\nDOS peak", "matbench_dielectric": "Refractive\nindex", "matbench_log_kvrh": "log$_{10}$ bulk\nmodulus"}[t] for t in tasks])
     ax.set_title({"rf": "Random forest", "ridge": "Ridge (standardized)"}[reg], color=INK)
 axes[0].set_ylabel("full-data MAE / MAE(Magpie, RF)")
 fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncol=6, fontsize=7)
 fig.savefig(FIG / "fig2_full_data.png"), fig.savefig(FIG / "fig2_full_data.pdf")
 
 # ---------------------------------------------------------------------------- fig 3 mass ablation
-abl = [("magpie", "Magpie"), ("magpie_nomass", "Magpie − mass"), ("magpie_noZmass", "Magpie − Z − mass"), ("mace", "MACE"), ("mace+mass", "MACE + mass"),
+abl = [("magpie", "Magpie"), ("magpie_nomass", "Magpie without mass"),
+       ("magpie_noZmass", "Magpie without mass or atomic number"), ("mace", "MACE"), ("mace+mass", "MACE + mass"),
        ("orb", "ORB"), ("orb+mass", "ORB + mass")]
 abl = [(f, l) for f, l in abl if all((t, "rf", f) in mean.index for t in tasks)]
 if abl:
-    fig, axes = plt.subplots(1, len(tasks), figsize=(7.0, 2.2), constrained_layout=True)
-    colors = {"magpie": "#257de0", "magpie_nomass": "#84b9f3", "magpie_noZmass": "#b6d5f8", "mace": "#00b894", "mace+mass": "#00b894",
-              "orb": "#ee7fac", "orb+mass": "#ee7fac"}
+    # horizontal bars: the full feature-set names fit on one shared y axis
+    fig, axes = plt.subplots(1, len(tasks), figsize=(7.0, 2.4), sharey=True, constrained_layout=True)
+    colors = {"magpie": "#257de0", "magpie_nomass": "#84b9f3", "magpie_noZmass": "#b6d5f8", "mace": "#00b894",
+              "mace+mass": "#00b894", "orb": "#ee7fac", "orb+mass": "#ee7fac"}
+    pos = np.arange(len(abl))[::-1]
     for ax, t in zip(np.atleast_1d(axes), tasks):
-        ys = [mean[t, "rf", f] for f, _ in abl]
+        xs = [mean[t, "rf", f] for f, _ in abl]
         es = [sd[t, "rf", f] for f, _ in abl]
-        bars = ax.bar(range(len(abl)), ys, yerr=es, width=0.72, color=[colors[f] for f, _ in abl],
-                      edgecolor="white", linewidth=1, error_kw={"lw": 0.8, "ecolor": INK})
+        bars = ax.barh(pos, xs, xerr=es, height=0.72, color=[colors[f] for f, _ in abl],
+                       edgecolor="white", linewidth=1, error_kw={"lw": 0.8, "ecolor": INK})
         for b, (f, _) in zip(bars, abl):
             if f.endswith("+mass"):
                 b.set_hatch("////")
-        ax.set_xticks(range(len(abl)), [l for _, l in abl], rotation=60, ha="right", fontsize=6.5)
-        ax.set_title(TASKS[t][0], color=INK)
-        ax.grid(axis="x", visible=False)
-    np.atleast_1d(axes)[0].set_ylabel("full-data MAE (RF)")
+        ax.set_title(TASKS[t][0], color=INK, fontsize=7.5)
+        ax.set_xlabel(f"MAE ({TASKS[t][1]})", fontsize=7)
+        ax.grid(axis="y", visible=False)
+    np.atleast_1d(axes)[0].set_yticks(pos, [l for _, l in abl], fontsize=6.5)
     fig.savefig(FIG / "fig3_mass_ablation.png"), fig.savefig(FIG / "fig3_mass_ablation.pdf")
 
 # ---------------------------------------------------------------------------- fig 4 ratio vs size
@@ -155,14 +158,14 @@ tab = pd.DataFrame(rows)
 tab.to_csv(FIG / "table_full_data.csv", index=False)
 
 # LaTeX table for the paper: full-data MAE, mean +- s.e. over folds, RF and ridge; best per task/regressor in bold
-NAMES = {"magpie": "Magpie", "magpie_struct": "Magpie+struct", "mace": "MACE", "chgnet": "CHGNet", "orb": "ORB",
-         "m3gnet": "M3GNet", "mace+magpie": "MACE+Magpie"}
-SHORT = {"matbench_jdft2d": "jdft2d", "matbench_phonons": "phonons", "matbench_dielectric": "dielectric",
-         "matbench_log_kvrh": "log\\_kvrh"}
+NAMES = {"magpie": "Magpie", "magpie_struct": "Magpie + structure", "mace": "MACE", "chgnet": "CHGNet", "orb": "ORB",
+         "m3gnet": "M3GNet", "mace+magpie": "MACE + Magpie"}
+SHORT = {"matbench_jdft2d": "Exfoliation energy", "matbench_phonons": "Phonon DOS peak",
+         "matbench_dielectric": "Refractive index", "matbench_log_kvrh": "log$_{10}$ bulk modulus"}
 digits = {"matbench_jdft2d": 1, "matbench_phonons": 1, "matbench_dielectric": 3, "matbench_log_kvrh": 4}
 se = sd / np.sqrt(5)
 lines = [r"\begin{tabular}{l" + "rr" * len(tasks) + "}", r"\toprule",
-         " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{\texttt{{{SHORT[t]}}}}}" for t in tasks) + r" \\",
+         " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{SHORT[t]}}}" for t in tasks) + r" \\",
          " ".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(tasks))),
          "Features & " + " & ".join("RF & ridge" for _ in tasks) + r" \\", r"\midrule"]
 for f, name in NAMES.items():
@@ -176,8 +179,8 @@ for f, name in NAMES.items():
             cells.append(rf"\textbf{{{v}}}" if mean[t, reg, f] == best else v)
     lines.append(f"{name} & " + " & ".join(cells) + r" \\")
 lines += [r"\midrule",
-          "Matbench RF-SCM/Magpie & " + " & ".join(f"{MATBENCH[t][0]:.{digits[t]}f} & " for t in tasks) + r" \\",
-          "Matbench Dummy & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{MATBENCH[t][1]:.{digits[t]}f}}}" for t in tasks) + r" \\",
+          "Matbench RF-SCM/Magpie (published) & " + " & ".join(f"{MATBENCH[t][0]:.{digits[t]}f} & " for t in tasks) + r" \\",
+          "Matbench Dummy (published) & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{MATBENCH[t][1]:.{digits[t]}f}}}" for t in tasks) + r" \\",
           r"\bottomrule", r"\end{tabular}"]
 (FIG / "table_full_data.tex").write_text("\n".join(lines) + "\n")
 print(tab.pivot_table(index=["features"], columns=["task", "regressor"], values="mae_mean").round(3).to_string())
